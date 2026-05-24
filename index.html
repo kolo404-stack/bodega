@@ -7,8 +7,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi Bodega">
 <meta name="theme-color" content="#1a0a0e">
-<link rel="manifest" href="./manifest.json">
-<link rel="apple-touch-icon" href="./icon.png">
 <title>Mi Bodega</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
@@ -294,7 +292,7 @@ tr:hover td{background:var(--bg3)}
       </div>
       <div class="table-wrap">
         <table><thead>
-          <tr><th>Referencia</th><th>Tipo</th><th>Bot.</th><th>Cajas</th><th>Retail</th><th>Mayor.</th><th>VIP</th><th>Stock</th><th></th></tr>
+          <tr><th>Referencia</th><th>Tipo</th><th>Bot.</th><th>Cajas</th><th>Costo</th><th>Retail</th><th>Mayor.</th><th>VIP</th><th>Margen</th><th>Stock</th><th></th></tr>
         </thead><tbody id="inv-tbody"></tbody></table>
       </div>
       <div style="display:flex;gap:8px;margin-top:14px">
@@ -448,18 +446,31 @@ tr:hover td{background:var(--bg3)}
     <div class="form-group"><label class="form-label">Nombre / Referencia</label><input class="input-field" id="prod-nombre" placeholder="Ej: Rioja Crianza 2021"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
       <div class="form-group"><label class="form-label">Tipo</label>
-        <select class="input-field" id="prod-tipo">
-          <option>Tinto</option><option>Blanco</option><option>Rosado</option><option>Espumoso</option><option>Accesorio</option>
-        </select>
+        <div style="display:flex;gap:6px">
+          <select class="input-field" id="prod-tipo" style="flex:1"></select>
+          <button type="button" class="btn sm icon-only ghost" onclick="openVarietalModal('tipo')" title="Gestionar tipos"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+        </div>
       </div>
       <div class="form-group"><label class="form-label">Añada</label><input class="input-field" id="prod-anada" placeholder="2021"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group"><label class="form-label">Varietal / Uva
+        <button type="button" class="btn sm icon-only ghost" style="width:22px;height:22px;margin-left:4px;vertical-align:middle" onclick="openVarietalModal('varietal')" title="Gestionar varietales"><svg viewBox="0 0 24 24" style="width:11px;height:11px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+      </label>
+        <select class="input-field" id="prod-varietal"></select>
+      </div>
+      <div class="form-group"><label class="form-label">Región / DOP</label><input class="input-field" id="prod-region" placeholder="Ej: Rioja, Penedès…"></div>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
       <div class="form-group"><label class="form-label">Botellas en stock</label><input class="input-field" type="number" id="prod-botellas" value="0" min="0"></div>
       <div class="form-group"><label class="form-label">Cajas en stock</label><input class="input-field" type="number" id="prod-cajas" value="0" min="0"></div>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
-      <div class="form-group"><label class="form-label">Precio Retail</label><input class="input-field" type="number" id="prod-retail" step="0.01" value="0"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:2px">
+      <div class="form-group"><label class="form-label" style="color:var(--gold2)">💰 Precio Costo</label><input class="input-field" type="number" id="prod-costo" step="0.01" value="0" style="border-color:rgba(212,168,67,0.4)" oninput="calcMarginHint()"></div>
+      <div class="form-group"><label class="form-label">Precio Retail</label><input class="input-field" type="number" id="prod-retail" step="0.01" value="0" oninput="calcMarginHint()"></div>
+    </div>
+    <div id="margin-hint" style="font-size:11px;color:var(--green);margin:-8px 0 10px;text-align:right;min-height:16px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div class="form-group"><label class="form-label">Mayorista</label><input class="input-field" type="number" id="prod-mayor" step="0.01" value="0"></div>
       <div class="form-group"><label class="form-label">VIP</label><input class="input-field" type="number" id="prod-vip" step="0.01" value="0"></div>
     </div>
@@ -543,6 +554,20 @@ tr:hover td{background:var(--bg3)}
 
     <div class="form-group"><label class="form-label">Notas / instrucciones</label><textarea class="input-field" id="ord-notas" placeholder="Notas adicionales…"></textarea></div>
 
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border);margin-bottom:10px">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1">
+        <div id="iva-toggle" onclick="toggleIVA()" style="width:42px;height:24px;border-radius:12px;background:var(--wine);cursor:pointer;position:relative;transition:background 0.2s;flex-shrink:0">
+          <div id="iva-thumb" style="position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform 0.2s;transform:translateX(18px)"></div>
+        </div>
+        <span style="font-size:13px;color:var(--text2)">Incluir IVA <span id="iva-pct-label">(21%)</span></span>
+      </label>
+      <select class="input-field" id="iva-pct" style="width:90px;height:32px;font-size:12px" onchange="recalcOrder()">
+        <option value="0.21">21%</option>
+        <option value="0.10">10%</option>
+        <option value="0.04">4%</option>
+        <option value="0">0% (exento)</option>
+      </select>
+    </div>
     <div class="totals-block" id="order-totals"></div>
 
     <div class="modal-actions" style="flex-wrap:wrap">
@@ -561,15 +586,19 @@ tr:hover td{background:var(--bg3)}
   <div class="modal">
     <div class="modal-handle"></div>
     <div id="order-detail-content"></div>
-    <div class="modal-actions">
+    <div class="modal-actions" style="flex-wrap:wrap">
       <button class="btn ghost" onclick="closeModal('modal-order-detail')">Cerrar</button>
       <button class="btn sm" onclick="emailCurrentOrder()">
         <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-        Enviar email
+        Email
       </button>
       <button class="btn sm" onclick="printOrder()">
         <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
         Imprimir
+      </button>
+      <button class="btn sm" style="border-color:var(--red);color:var(--red)" onclick="deleteCurrentOrder()">
+        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M9 6V4h6v2"/></svg>
+        Eliminar
       </button>
     </div>
   </div>
@@ -589,15 +618,15 @@ function save(k, v){ DB.set(k, v) }
 function seedIfEmpty(){
   if(!DB.get('seeded')){
     save('productos',[
-      {id:1,nombre:"Rioja Crianza 2021",tipo:"Tinto",anada:"2021",botellas:48,cajas:4,retail:14.90,mayor:11.50,vip:13.00,proveedor:"Bodegas Torres"},
-      {id:2,nombre:"Rioja Reserva 2019",tipo:"Tinto",anada:"2019",botellas:2,cajas:0,retail:22.50,mayor:17.00,vip:20.00,proveedor:"Bodegas Torres"},
-      {id:3,nombre:"Ribera del Duero Joven",tipo:"Tinto",anada:"2023",botellas:60,cajas:5,retail:10.90,mayor:8.20,vip:9.50,proveedor:"Distribuciones Vilavin"},
-      {id:4,nombre:"Albariño Rias Baixas",tipo:"Blanco",anada:"2023",botellas:4,cajas:0,retail:13.50,mayor:10.00,vip:12.00,proveedor:"Distribuciones Vilavin"},
-      {id:5,nombre:"Verdejo Rueda",tipo:"Blanco",anada:"2024",botellas:36,cajas:3,retail:9.90,mayor:7.50,vip:8.90,proveedor:"Bodegas Torres"},
-      {id:6,nombre:"Tempranillo Rosado",tipo:"Rosado",anada:"2024",botellas:24,cajas:2,retail:8.90,mayor:6.80,vip:8.00,proveedor:"Distribuciones Vilavin"},
-      {id:7,nombre:"Cava Brut",tipo:"Espumoso",anada:"NV",botellas:30,cajas:2,retail:10.50,mayor:8.00,vip:9.50,proveedor:"Freixenet"},
-      {id:8,nombre:"Cava Brut Nature",tipo:"Espumoso",anada:"NV",botellas:0,cajas:1,retail:12.90,mayor:9.80,vip:11.50,proveedor:"Freixenet"},
-      {id:9,nombre:"Abridor Somelier Pro",tipo:"Accesorio",anada:"—",botellas:15,cajas:0,retail:24.90,mayor:18.00,vip:22.00,proveedor:"Distribuciones Vilavin"},
+      {id:1,nombre:"Rioja Crianza 2021",tipo:"Tinto",varietal:"Tempranillo",region:"Rioja",anada:"2021",botellas:48,cajas:4,costo:7.50,retail:14.90,mayor:11.50,vip:13.00,proveedor:"Bodegas Torres"},
+      {id:2,nombre:"Rioja Reserva 2019",tipo:"Tinto",varietal:"Tempranillo",region:"Rioja",anada:"2019",botellas:2,cajas:0,costo:12.00,retail:22.50,mayor:17.00,vip:20.00,proveedor:"Bodegas Torres"},
+      {id:3,nombre:"Ribera del Duero Joven",tipo:"Tinto",varietal:"Tempranillo",region:"Ribera del Duero",anada:"2023",botellas:60,cajas:5,costo:5.80,retail:10.90,mayor:8.20,vip:9.50,proveedor:"Distribuciones Vilavin"},
+      {id:4,nombre:"Albariño Rias Baixas",tipo:"Blanco",varietal:"Albariño",region:"Rías Baixas",anada:"2023",botellas:4,cajas:0,costo:7.00,retail:13.50,mayor:10.00,vip:12.00,proveedor:"Distribuciones Vilavin"},
+      {id:5,nombre:"Verdejo Rueda",tipo:"Blanco",varietal:"Verdejo",region:"Rueda",anada:"2024",botellas:36,cajas:3,costo:5.20,retail:9.90,mayor:7.50,vip:8.90,proveedor:"Bodegas Torres"},
+      {id:6,nombre:"Tempranillo Rosado",tipo:"Rosado",varietal:"Tempranillo",region:"Castilla",anada:"2024",botellas:24,cajas:2,costo:4.50,retail:8.90,mayor:6.80,vip:8.00,proveedor:"Distribuciones Vilavin"},
+      {id:7,nombre:"Cava Brut",tipo:"Espumoso",varietal:"Macabeo / Xarel·lo",region:"Penedès",anada:"NV",botellas:30,cajas:2,costo:5.50,retail:10.50,mayor:8.00,vip:9.50,proveedor:"Freixenet"},
+      {id:8,nombre:"Cava Brut Nature",tipo:"Espumoso",varietal:"Macabeo / Xarel·lo",region:"Penedès",anada:"NV",botellas:0,cajas:1,costo:7.00,retail:12.90,mayor:9.80,vip:11.50,proveedor:"Freixenet"},
+      {id:9,nombre:"Abridor Somelier Pro",tipo:"Accesorio",varietal:"—",region:"—",anada:"—",botellas:15,cajas:0,costo:12.00,retail:24.90,mayor:18.00,vip:22.00,proveedor:"Distribuciones Vilavin"},
     ]);
     save('clientes',[
       {id:1,nombre:"Restaurante El Pinar",tipo:"Empresa",tarifa:"Mayorista",tel:"+34 961 234 567",email:"compras@elpinar.es",notas:"Pedidos cada 2 semanas"},
@@ -614,6 +643,8 @@ function seedIfEmpty(){
       {id:2,num:"#0002",cliente:"María García",tarifa:"VIP",fecha:"2026-05-12",notas:"",estado:"Pendiente",lineas:[{prod:"Cava Brut",qty:3,unit:"bot",precio:9.50}],total:28.50},
     ]);
     save('settings',{threshold:6});
+    save('tipos',['Tinto','Blanco','Rosado','Espumoso','Accesorio']);
+    save('varietales',['Tempranillo','Garnacha','Albariño','Verdejo','Macabeo / Xarel·lo','Cabernet Sauvignon','Merlot','Syrah','Pinot Noir','Chardonnay','Sauvignon Blanc','Monastrell','Mencía','—']);
     save('waConfig',{number:'',msg:'Hola, me gustaría hacer un pedido. ¿Me puedes enviar la lista de vinos disponibles?'});
     save('nextId',{prod:10,cli:4,vend:4,ord:3});
     DB.set('seeded',true);
@@ -727,14 +758,19 @@ function renderInv(){
   const status=p=>{ const b=p.botellas+(p.cajas||0)*6; if(b===0)return['badge-out','Sin stock']; if(p.botellas<threshold)return['badge-low','Bajo mínimo']; return['badge-ok','OK'] };
   document.getElementById('inv-tbody').innerHTML=prods.map(p=>{
     const [sc,sl]=status(p);
+    const costo=p.costo||0; const margenPct=costo>0?((p.retail-costo)/p.retail*100):null;
+    const margenStr=margenPct!==null?`<span style="color:${margenPct>30?'var(--green)':margenPct>15?'var(--amber)':'var(--red)'}">${margenPct.toFixed(0)}%</span>`:'—';
     return `<tr>
-      <td>${p.nombre}</td>
+      <td>${p.nombre}${p.varietal&&p.varietal!=='—'?`<div style="font-size:10px;color:var(--text3);font-weight:400">${p.varietal}${p.region&&p.region!=='—'?' · '+p.region:''}</div>`:''}
+      </td>
       <td><span class="badge badge-${tipoBadge(p.tipo)}">${p.tipo}</span></td>
       <td>${p.botellas}</td>
       <td>${p.cajas||0}</td>
+      <td style="color:var(--gold2)">€${costo.toFixed(2)}</td>
       <td>€${(p.retail||0).toFixed(2)}</td>
       <td>€${(p.mayor||0).toFixed(2)}</td>
       <td>€${(p.vip||0).toFixed(2)}</td>
+      <td>${margenStr}</td>
       <td><span class="badge ${sc}">${sl}</span></td>
       <td style="display:flex;gap:4px">
         <button class="btn sm icon-only ghost" onclick="editProduct(${p.id})" title="Editar"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
@@ -744,18 +780,76 @@ function renderInv(){
   }).join('');
 }
 
+function populateTipoSelect(selected){
+  const tipos=load('tipos',['Tinto','Blanco','Rosado','Espumoso','Accesorio']);
+  const sel=document.getElementById('prod-tipo');
+  sel.innerHTML=tipos.map(t=>`<option ${t===selected?'selected':''}>${t}</option>`).join('');
+}
+function populateVarietalSelect(selected){
+  const vars=load('varietales',['Tempranillo','Garnacha','Albariño','Verdejo','—']);
+  const sel=document.getElementById('prod-varietal');
+  sel.innerHTML=vars.map(v=>`<option ${v===selected?'selected':''}>${v}</option>`).join('');
+}
+function calcMarginHint(){
+  const costo=parseFloat(document.getElementById('prod-costo').value)||0;
+  const retail=parseFloat(document.getElementById('prod-retail').value)||0;
+  const h=document.getElementById('margin-hint');
+  if(costo>0&&retail>0){
+    const m=(retail-costo)/retail*100;
+    const color=m>30?'var(--green)':m>15?'var(--amber)':'var(--red)';
+    h.innerHTML=`<span style="color:${color}">Margen s/Retail: ${m.toFixed(1)}%</span>`;
+  } else { h.innerHTML=''; }
+}
+let currentVarietalMode='tipo';
+function openVarietalModal(mode='tipo'){
+  currentVarietalMode=mode;
+  document.getElementById('modal-varietal-title').textContent=mode==='tipo'?'Gestionar tipos':'Gestionar varietales';
+  renderVarietalList();
+  openModal('modal-varietal');
+}
+function renderVarietalList(){
+  const key=currentVarietalMode==='tipo'?'tipos':'varietales';
+  const items=load(key,[]);
+  const wrap=document.getElementById('varietal-list-wrap');
+  wrap.innerHTML=items.map((v,i)=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)">
+    <span style="font-size:13px;color:var(--text)">${v}</span>
+    <button class="btn sm icon-only ghost" onclick="deleteVarietalItem(${i})"><svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  </div>`).join('');
+}
+function addVarietalItem(){
+  const input=document.getElementById('varietal-new-input');
+  const val=input.value.trim(); if(!val) return;
+  const key=currentVarietalMode==='tipo'?'tipos':'varietales';
+  const items=load(key,[]);
+  if(!items.includes(val)){ items.push(val); save(key,items); }
+  input.value=''; renderVarietalList();
+  if(currentVarietalMode==='tipo') populateTipoSelect(val);
+  else populateVarietalSelect(val);
+  toast('Añadido: '+val);
+}
+function deleteVarietalItem(i){
+  const key=currentVarietalMode==='tipo'?'tipos':'varietales';
+  const items=load(key,[]);
+  items.splice(i,1); save(key,items); renderVarietalList();
+  if(currentVarietalMode==='tipo') populateTipoSelect('');
+  else populateVarietalSelect('');
+}
 function openProductModal(p){
   document.getElementById('prod-id').value=p?p.id:'';
   document.getElementById('prod-nombre').value=p?p.nombre:'';
-  document.getElementById('prod-tipo').value=p?p.tipo:'Tinto';
+  populateTipoSelect(p?p.tipo:'Tinto');
+  populateVarietalSelect(p?p.varietal||'—':'—');
+  document.getElementById('prod-region').value=p?p.region||'':'';
   document.getElementById('prod-anada').value=p?p.anada:'';
   document.getElementById('prod-botellas').value=p?p.botellas:0;
   document.getElementById('prod-cajas').value=p?p.cajas||0:0;
+  document.getElementById('prod-costo').value=p?p.costo||0:0;
   document.getElementById('prod-retail').value=p?p.retail:0;
   document.getElementById('prod-mayor').value=p?p.mayor:0;
   document.getElementById('prod-vip').value=p?p.vip:0;
   document.getElementById('prod-proveedor').value=p?p.proveedor||'':'';
   document.getElementById('modal-product-title').textContent=p?'Editar producto':'Nuevo producto';
+  calcMarginHint();
   openModal('modal-product');
 }
 function editProduct(id){ openProductModal(load('productos',[]).find(p=>p.id===id)) }
@@ -765,9 +859,12 @@ function saveProduct(){
     id:id?parseInt(id):nextId('prod'),
     nombre:document.getElementById('prod-nombre').value.trim(),
     tipo:document.getElementById('prod-tipo').value,
+    varietal:document.getElementById('prod-varietal').value,
+    region:document.getElementById('prod-region').value.trim(),
     anada:document.getElementById('prod-anada').value.trim(),
     botellas:parseInt(document.getElementById('prod-botellas').value)||0,
     cajas:parseInt(document.getElementById('prod-cajas').value)||0,
+    costo:parseFloat(document.getElementById('prod-costo').value)||0,
     retail:parseFloat(document.getElementById('prod-retail').value)||0,
     mayor:parseFloat(document.getElementById('prod-mayor').value)||0,
     vip:parseFloat(document.getElementById('prod-vip').value)||0,
@@ -790,8 +887,8 @@ function deleteProduct(id){
 // CSV
 function exportCSV(){
   const prods=load('productos',[]);
-  const h='Nombre,Tipo,Añada,Botellas,Cajas,Retail,Mayorista,VIP,Proveedor';
-  const rows=prods.map(p=>[p.nombre,p.tipo,p.anada,p.botellas,p.cajas||0,p.retail,p.mayor,p.vip,p.proveedor||''].map(v=>`"${v}"`).join(','));
+  const h='Nombre,Tipo,Varietal,Region,Añada,Botellas,Cajas,Costo,Retail,Mayorista,VIP,Proveedor';
+  const rows=prods.map(p=>[p.nombre,p.tipo,p.varietal||'',p.region||'',p.anada,p.botellas,p.cajas||0,p.costo||0,p.retail,p.mayor,p.vip,p.proveedor||''].map(v=>`"${v}"`).join(','));
   const csv=[h,...rows].join('\n');
   const a=document.createElement('a');
   a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
@@ -820,16 +917,26 @@ function importCSV(e){
 
 // ── PEDIDOS ───────────────────────────────────────────────────────────────────
 let orderLines=[];
+let ivaEnabled=true;
+function toggleIVA(){
+  ivaEnabled=!ivaEnabled;
+  const tog=document.getElementById('iva-toggle');
+  const thumb=document.getElementById('iva-thumb');
+  tog.style.background=ivaEnabled?'var(--wine)':'var(--bg4)';
+  thumb.style.transform=ivaEnabled?'translateX(18px)':'translateX(0)';
+  recalcOrder();
+}
 function renderOrders(){
   const pedidos=load('pedidos',[]);
   const el=document.getElementById('orders-list');
   if(!pedidos.length){ el.innerHTML='<p style="color:var(--text3);font-size:13px;padding:20px 0">No hay pedidos todavía</p>'; return; }
   el.innerHTML=[...pedidos].sort((a,b)=>b.id-a.id).map(o=>`
     <div class="order-item" onclick="showOrderDetail(${o.id})">
-      <div><div class="order-num">${o.num} — ${o.cliente}</div><div class="order-client">${(o.lineas||[]).length} líneas</div><div class="order-date">${o.fecha}</div></div>
-      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+      <div><div class="order-num">${o.num} — ${o.cliente}</div><div class="order-client">${(o.lineas||[]).length} líneas · ${o.tarifa}</div><div class="order-date">${o.fecha}</div></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
         <span style="font-size:15px;font-weight:500">€${(o.total||0).toFixed(2)}</span>
         <span class="badge ${o.estado==='Cobrado'?'badge-ok':o.estado==='Cancelado'?'badge-out':'badge-low'}">${o.estado}</span>
+        ${o.margen!==undefined?`<span style="font-size:10px;color:${o.margen>30?'var(--green)':o.margen>15?'var(--amber)':'var(--red)'}">Margen: ${o.margen.toFixed(1)}%</span>`:''}
       </div>
     </div>`).join('');
 }
@@ -850,9 +957,17 @@ function showOrderDetail(id){
     </div>
     ${(o.lineas||[]).map(l=>`<div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--border)"><span>${l.prod} × ${l.qty} ${l.unit}</span><span style="color:var(--text2)">€${((l.precio||0)*l.qty).toFixed(2)}</span></div>`).join('')}
     <div class="totals-block" style="margin-top:12px">
-      <div class="total-row"><span>Base</span><span>€${(o.total/1.21).toFixed(2)}</span></div>
-      <div class="total-row"><span>IVA 21%</span><span>€${(o.total-o.total/1.21).toFixed(2)}</span></div>
-      <div class="total-row grand"><span>Total</span><span>€${o.total.toFixed(2)}</span></div>
+      ${(()=>{
+        const iva=o.ivaEnabled!==false;
+        const rate=o.ivaRate||0.21;
+        const base=iva?o.total/(1+rate):o.total;
+        const ivaAmt=iva?o.total-base:0;
+        const margenColor=(o.margen||0)>30?'var(--green)':(o.margen||0)>15?'var(--amber)':'var(--red)';
+        return `<div class="total-row"><span>Subtotal base</span><span>€${base.toFixed(2)}</span></div>
+        ${iva?`<div class="total-row"><span>IVA (${Math.round(rate*100)}%)</span><span>€${ivaAmt.toFixed(2)}</span></div>`:'<div class="total-row" style="color:var(--text3)"><span>Sin IVA</span><span>—</span></div>'}
+        <div class="total-row grand"><span>Total</span><span>€${o.total.toFixed(2)}</span></div>
+        ${o.margen!==undefined?`<div class="total-row" style="border-top:1px solid var(--border);margin-top:6px;padding-top:6px"><span style="color:var(--text3)">Margen</span><span style="color:${margenColor};font-weight:500">${o.margen.toFixed(1)}%</span></div>`:''}`;
+      })()}
     </div>
     ${o.notas?`<p style="font-size:12px;color:var(--text3);margin-top:10px">${o.notas}</p>`:''}
   `;
@@ -862,6 +977,14 @@ function updateOrderStatus(id,status){
   const pedidos=load('pedidos',[]).map(p=>p.id===id?{...p,estado:status}:p);
   save('pedidos',pedidos); renderOrders(); renderDashboard();
   toast('Estado actualizado');
+}
+function deleteCurrentOrder(){
+  if(!currentOrderId) return;
+  if(!confirm('¿Eliminar este pedido? El stock NO se restaurará automáticamente.')) return;
+  save('pedidos',load('pedidos',[]).filter(p=>p.id!==currentOrderId));
+  closeModal('modal-order-detail');
+  renderOrders(); renderDashboard();
+  toast('Pedido eliminado');
 }
 function emailCurrentOrder(){
   const o=load('pedidos',[]).find(p=>p.id===currentOrderId); if(!o) return;
@@ -875,15 +998,37 @@ function printOrder(){
   const o=load('pedidos',[]).find(p=>p.id===currentOrderId); if(!o) return;
   const lines=(o.lineas||[]).map(l=>`<tr><td>${l.prod}</td><td>${l.qty} ${l.unit}</td><td>€${(l.precio||0).toFixed(2)}</td><td>€${((l.precio||0)*l.qty).toFixed(2)}</td></tr>`).join('');
   const w=window.open('','_blank');
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pedido ${o.num}</title><style>body{font-family:sans-serif;padding:30px;color:#222}h1{font-size:20px;margin-bottom:4px}p{font-size:13px;color:#666;margin-bottom:20px}table{width:100%;border-collapse:collapse;font-size:13px}th{background:#f5f5f5;padding:8px 12px;text-align:left;border-bottom:2px solid #ddd}td{padding:8px 12px;border-bottom:1px solid #eee}.total{font-size:15px;font-weight:bold;text-align:right;margin-top:16px}</style></head><body><h1>Pedido ${o.num}</h1><p>Cliente: ${o.cliente} · Tarifa: ${o.tarifa} · Fecha: ${o.fecha}</p><table><thead><tr><th>Producto</th><th>Cantidad</th><th>Precio unit.</th><th>Subtotal</th></tr></thead><tbody>${lines}</tbody></table><div class="total">Total: €${o.total.toFixed(2)}</div></body></html>`);
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pedido ${o.num}</title><style>body{font-family:sans-serif;padding:30px;color:#222}h1{font-size:20px;margin-bottom:4px}p{font-size:13px;color:#666;margin-bottom:20px}table{width:100%;border-collapse:collapse;font-size:13px}th{background:#f5f5f5;padding:8px 12px;text-align:left;border-bottom:2px solid #ddd}td{padding:8px 12px;border-bottom:1px solid #eee}.total{font-size:15px;font-weight:bold;text-align:right;margin-top:16px}</style></head><body><h1>Pedido ${o.num}</h1><p>Cliente: ${o.cliente} · Tarifa: ${o.tarifa} · Fecha: ${o.fecha}</p><table><thead><tr><th>Producto</th><th>Cantidad</th><th>Precio unit.</th><th>Subtotal</th></tr></thead><tbody>${lines}</tbody></table><div class="total">Total: €${o.total.toFixed(2)}</div>
+<!-- MODAL VARIETAL/TIPO -->
+<div class="modal-overlay" id="modal-varietal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-varietal-title">Gestionar tipos</div>
+    <div id="varietal-list-wrap" style="margin-bottom:12px;max-height:220px;overflow-y:auto"></div>
+    <div style="display:flex;gap:8px">
+      <input class="input-field" id="varietal-new-input" placeholder="Nuevo valor…" style="flex:1">
+      <button class="btn primary" onclick="addVarietalItem()">Añadir</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal('modal-varietal')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+</body></html>`);
   w.document.close(); w.print();
 }
 
 function openOrderModal(){
   orderLines=[];
+  ivaEnabled=true;
+  const tog=document.getElementById('iva-toggle');
+  const thumb=document.getElementById('iva-thumb');
+  if(tog){ tog.style.background='var(--wine)'; thumb.style.transform='translateX(18px)'; }
   const clientes=load('clientes',[]);
   document.getElementById('ord-cliente').innerHTML=clientes.map(c=>`<option value="${c.nombre}">${c.nombre}</option>`).join('');
   document.getElementById('ord-tarifa').value='Retail';
+  document.getElementById('iva-pct').value='0.21';
   const tomorrow=new Date(); tomorrow.setDate(tomorrow.getDate()+1);
   document.getElementById('ord-fecha').value=tomorrow.toISOString().split('T')[0];
   document.getElementById('ord-notas').value='';
@@ -934,18 +1079,27 @@ function recalcOrder(){renderOrderLines()}
 function updateOrderTotals(){
   const prods=load('productos',[]); const tarifa=document.getElementById('ord-tarifa').value;
   const tarifaKey={Retail:'retail',Mayorista:'mayor',VIP:'vip'}[tarifa]||'retail';
-  let sub=0;
+  let sub=0; let costTotal=0;
   orderLines.forEach(l=>{
     const prod=prods.find(p=>p.id===l.prodId);
     const base=prod?(prod[tarifaKey]||0):0;
     const price=l.customPrice!==null?l.customPrice:base;
     sub+=price*l.qty;
+    costTotal+=(prod?prod.costo||0:0)*l.qty;
   });
-  const iva=sub*0.21; const total=sub+iva;
+  const ivaRateEl=document.getElementById('iva-pct');
+  const ivaRate=ivaRateEl?parseFloat(ivaRateEl.value)||0.21:0.21;
+  const ivaAmt=ivaEnabled?sub*ivaRate:0;
+  const total=sub+ivaAmt;
+  const margen=sub>0?((sub-costTotal)/sub*100):0;
+  const margenColor=margen>30?'var(--green)':margen>15?'var(--amber)':'var(--red)';
+  const pctLabel=document.getElementById('iva-pct-label');
+  if(pctLabel) pctLabel.textContent=`(${Math.round(ivaRate*100)}%)`;
   document.getElementById('order-totals').innerHTML=`
-    <div class="total-row"><span>Base</span><span>€${sub.toFixed(2)}</span></div>
-    <div class="total-row"><span>IVA (21%)</span><span>€${iva.toFixed(2)}</span></div>
-    <div class="total-row grand"><span>Total</span><span>€${total.toFixed(2)}</span></div>`;
+    <div class="total-row"><span>Subtotal (base)</span><span>€${sub.toFixed(2)}</span></div>
+    ${ivaEnabled?`<div class="total-row"><span>IVA (${Math.round(ivaRate*100)}%)</span><span>€${ivaAmt.toFixed(2)}</span></div>`:'<div class="total-row" style="color:var(--text3)"><span>Sin IVA</span><span>—</span></div>'}
+    <div class="total-row grand"><span>Total</span><span>€${total.toFixed(2)}</span></div>
+    ${costTotal>0?`<div class="total-row" style="border-top:1px solid var(--border);margin-top:6px;padding-top:6px"><span style="color:var(--text3)">Margen estimado</span><span style="color:${margenColor};font-weight:500">${margen.toFixed(1)}%</span></div>`:''}`;
   return total;
 }
 function sendOrderEmail(){
@@ -964,21 +1118,43 @@ function sendOrderEmail(){
   window.open(`mailto:${email}?subject=Pedido Mi Bodega&body=Estimado cliente,%0A%0ADetalle del pedido:%0A%0A${lines}%0A%0ATotal: €${total.toFixed(2)}%0A%0AGracias.`);
 }
 function saveOrder(){
-  const prods=load('productos',[]); const tarifa=document.getElementById('ord-tarifa').value;
+  let prods=load('productos',[]); const tarifa=document.getElementById('ord-tarifa').value;
   const tarifaKey={Retail:'retail',Mayorista:'mayor',VIP:'vip'}[tarifa]||'retail';
+  const ivaRate=parseFloat(document.getElementById('iva-pct').value)||0.21;
+  let costTotal=0; let sub=0;
   const lineas=orderLines.map(l=>{
     const prod=prods.find(p=>p.id===l.prodId);
     const base=prod?(prod[tarifaKey]||0):0;
-    return {prod:prod?prod.nombre:'?',qty:l.qty,unit:'bot',precio:l.customPrice!==null?l.customPrice:base};
+    const price=l.customPrice!==null?l.customPrice:base;
+    sub+=price*l.qty;
+    costTotal+=(prod?prod.costo||0:0)*l.qty;
+    return {prodId:l.prodId,prod:prod?prod.nombre:'?',qty:l.qty,unit:'bot',precio:price,costo:prod?prod.costo||0:0};
   });
-  const total=updateOrderTotals();
+  const ivaAmt=ivaEnabled?sub*ivaRate:0;
+  const total=sub+ivaAmt;
+  const margen=sub>0?((sub-costTotal)/sub*100):0;
+
+  // ── DEDUCT STOCK ──
+  prods=prods.map(p=>{
+    const lineasProd=lineas.filter(l=>l.prodId===p.id);
+    if(!lineasProd.length) return p;
+    let totalQty=lineasProd.reduce((a,l)=>a+l.qty,0);
+    let newBotellas=p.botellas-totalQty;
+    let newCajas=p.cajas||0;
+    // if botellas go negative, convert from cajas
+    while(newBotellas<0 && newCajas>0){ newBotellas+=6; newCajas--; }
+    if(newBotellas<0) newBotellas=0;
+    return {...p,botellas:newBotellas,cajas:newCajas};
+  });
+  save('productos',prods);
+
   const ids=load('nextId',{ord:1}); const num='#'+String(ids.ord).padStart('4','0');
   const id=nextId('ord');
-  const o={id,num,cliente:document.getElementById('ord-cliente').value,tarifa,fecha:document.getElementById('ord-fecha').value,notas:document.getElementById('ord-notas').value,estado:'Pendiente',lineas,total};
+  const o={id,num,cliente:document.getElementById('ord-cliente').value,tarifa,fecha:document.getElementById('ord-fecha').value,notas:document.getElementById('ord-notas').value,estado:'Pendiente',lineas,total,ivaEnabled,ivaRate,margen:parseFloat(margen.toFixed(2))};
   const pedidos=load('pedidos',[]); pedidos.push(o); save('pedidos',pedidos);
   closeModal('modal-order');
   renderOrders(); renderDashboard();
-  toast('Pedido '+num+' creado');
+  toast('Pedido '+num+' creado — stock actualizado');
 }
 
 // ── CLIENTES ──────────────────────────────────────────────────────────────────
@@ -1122,15 +1298,23 @@ function resetData(){
 // ── INIT ──────────────────────────────────────────────────────────────────────
 seedIfEmpty();
 renderDashboard();
-
-// Register service worker for PWA/offline support
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js')
-      .then(() => console.log('SW registrado'))
-      .catch(e => console.log('SW error:', e));
-  });
-}
 </script>
+
+<!-- MODAL VARIETAL/TIPO -->
+<div class="modal-overlay" id="modal-varietal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-varietal-title">Gestionar tipos</div>
+    <div id="varietal-list-wrap" style="margin-bottom:12px;max-height:220px;overflow-y:auto"></div>
+    <div style="display:flex;gap:8px">
+      <input class="input-field" id="varietal-new-input" placeholder="Nuevo valor…" style="flex:1">
+      <button class="btn primary" onclick="addVarietalItem()">Añadir</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal('modal-varietal')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
